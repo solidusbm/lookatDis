@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">lookatDis</string>
+    <string name="guard_name">lookatDis home guard</string>
+    <string name="guard_desc">Keeps the lookatDis sign in front: whenever the Fire TV home screen appears, the sign comes back. Reads no screen content.</string>
+</resources>

@@ -44,3 +44,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Fire TV app build output and signing key (the key lives on home-03)
+/firetv/out
+/firetv/keys

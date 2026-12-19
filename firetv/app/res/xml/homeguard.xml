@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Watches for the Fire TV launcher's windows so the sign can cover them, and asks for the HOME key in case Fire OS hands
+     it over (Google TV does; Fire OS is believed not to, which is why the window watch is the real mechanism).
+     No window content is read. -->
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:accessibilityEventTypes="typeWindowStateChanged"
+    android:accessibilityFeedbackType="feedbackGeneric"
+    android:accessibilityFlags="flagRequestFilterKeyEvents"
+    android:canRequestFilterKeyEvents="true"
+    android:canRetrieveWindowContent="false"
+    android:notificationTimeout="50"
+    android:description="@string/guard_desc"/>

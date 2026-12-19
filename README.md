@@ -56,6 +56,14 @@ automatically.
   It also sets the caption label style and lets you change the admin
   password.
 
+## Fire TV sticks
+
+`firetv/` holds a small sideloaded Android app for Fire TV Sticks that shows one
+screen's `/dis/[screenId]` page, keeps the TV awake (the one thing the browser-based
+display cannot guarantee on Fire OS), starts at boot and keeps the Fire TV home
+screen covered. Build with `firetv/deploy.sh`, put it on a stick with
+`firetv/install.sh <stick-ip> <screen-id>`. See `firetv/README.md`.
+
 ## Environment variables
 
 None of these are required to get started — with nothing set, the first
