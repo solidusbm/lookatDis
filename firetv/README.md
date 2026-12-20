@@ -8,8 +8,9 @@ cannot hold a Fire TV awake (`useKeepAwake.ts` tries, and says so), a browser do
 not start at boot, and nothing keeps it in front.
 
 Fire OS is Android, so this is the LCARS Home recipe from lcars-monitor with the
-Google TV parts cut out. **Untested on hardware as of 2026-12-19** (no Fire stick in
-the house); the first install is the test.
+Google TV parts cut out. **Proven on the first shop stick 2026-12-20** (Fire TV Stick
+AFTSS, Fire OS 7.7.1.8, Amazon WebView 138, screen `6`): it starts at boot, stays in
+front, and comes back after HOME.
 
 ## Pieces
 
@@ -58,7 +59,7 @@ this replaces the list, so VoiceView goes off), `screen_off_timeout` and
 
 - **Menu (≡)** opens the setup page; **Back** returns to the sign.
 - **Home** brings up the Fire TV launcher, which the guard covers again within a
-  second. To actually use Fire TV (Wi-Fi, updates), press Menu and choose
+  few seconds. To actually use Fire TV (Wi-Fi, updates), press Menu and choose
   **Let Fire TV home through for 10 min**.
 - Back on the sign itself does nothing: there is nothing behind it a shop TV
   should show.
@@ -70,15 +71,27 @@ adb -s 192.168.1.50:5555 shell am start -n net.sastx.lookatdis/.MainActivity --e
 adb -s 192.168.1.50:5555 shell am start -n net.sastx.lookatdis/.MainActivity --es url https://lookatdis.sastx.net/dis/kitchen-menu
 ```
 
-## Known unknowns (until the first stick)
+## What the first stick showed (2026-12-20)
 
-- Whether Fire OS delivers the HOME key to an accessibility key filter. If not,
-  the launcher flashes for a moment before the guard covers it; the sign still wins.
-- Whether `BOOT_COMPLETED` alone starts the activity on Fire OS 8 without the
-  appop; the guard's `onServiceConnected` opens the sign at boot regardless.
-- Fire OS 7's Amazon WebView vs Fire OS 8's Android WebView: the display page is
-  images, CSS crossfades and the odd MP4/GIF, which both decode. The page's own
-  Wake Lock API call fails in a WebView; `FLAG_KEEP_SCREEN_ON` replaces it.
-- Whether a stick powered from the TV's USB port boots fast enough that staff
-  never see the launcher. If it bothers them, the stick goes on its own power supply
-  and only ever sleeps and wakes, with the sign already in front.
+Fire TV Stick AFTSS, Fire OS 7.7.1.8 (Android 9, sdk 28), Amazon WebView 138.
+
+- **HOME is not filterable, and asking is fatal.** v0.1 asked for key filtering. A
+  real remote HOME then made Amazon's key policy manager (`com.amazon.policy.keypolicymanager`)
+  force-stop the app before the launcher drew. A force stop also strikes the app's
+  accessibility service from `enabled_accessibility_services`, and a stopped app gets
+  no `BOOT_COMPLETED`, so the sign was gone for good until reinstalled. An `adb shell
+  input keyevent KEYCODE_HOME` does not go that way and hides the problem; test with
+  the remote. v0.2 dropped key filtering: HOME shows the launcher for a moment, then the
+  window watch brings the sign back. Never add `flagRequestFilterKeyEvents` back.
+- **Boot:** the guard binds about 5 s after the fallback home screen, and the sign is
+  in front about 0.6 s later. A cold boot (power pulled) and an `adb reboot` both work.
+- **WebView:** Amazon's WebView 138 renders the scrolling strip correctly. Right after
+  start the tiles are half height for a moment while the images load.
+- `screen_off_timeout` and `sleep_timeout` both took the values install.sh sets.
+- **Installing from the shop PC:** platform-tools lives in
+  `C:\Users\gibso\lookatdis\platform-tools`. The adb server dies with each ssh
+  session, so every PowerShell run starts with `adb connect`. PowerShell variable
+  names ignore case (`$d` and `$D` are one variable).
+
+Still open: whether a stick on the TV's USB port is ever slow enough at boot for staff
+to notice the launcher.

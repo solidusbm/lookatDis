@@ -3,13 +3,13 @@ package net.sastx.lookatdis;
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
 import android.content.Intent;
-import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 
 /** Keeps the sign in front (2026-12-19). Fire OS has no way to choose another home launcher and Amazon has patched the
  *  tricks for disabling theirs, so the sign does what LCARS Home does on Google TV: an accessibility service that watches for
- *  the Fire TV launcher's windows and starts MainActivity over them at once. It also asks to filter the HOME key, which
- *  Google TV grants and Fire OS is believed to keep for itself; if Fire OS ever hands it over, HOME simply reopens the sign.
+ *  the Fire TV launcher's windows and starts MainActivity over them at once. It does NOT filter the HOME key: on Fire OS 7.7
+ *  (first stick, 2026-12-20) a real remote HOME press with a key-filtering service enabled made Amazon's key policy manager
+ *  force-stop the app, which also struck the service from the enabled list. The launcher shows for a moment, then the sign.
  *  Nothing else is touched: Settings, the keyboard, Wi-Fi dialogs and every other app pass through, so a person with the
  *  remote can still reach them from the sign's Menu page ("Let Fire TV home through"), which pauses the guard for a while.
  *  Enable with:  adb shell settings put secure enabled_accessibility_services net.sastx.lookatdis/.HomeGuardService
@@ -26,7 +26,6 @@ public class HomeGuardService extends AccessibilityService {
         if (i == null) i = new AccessibilityServiceInfo();
         i.eventTypes = AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         i.packageNames = HOME_PKGS;
-        i.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         i.feedbackType = AccessibilityServiceInfo.FEEDBACK_GENERIC;
         setServiceInfo(i);
         running = true;
@@ -34,12 +33,6 @@ public class HomeGuardService extends AccessibilityService {
     }
     @Override public boolean onUnbind(Intent intent) { running = false; return super.onUnbind(intent); }
 
-    @Override protected boolean onKeyEvent(KeyEvent e) {
-        if (e.getKeyCode() != KeyEvent.KEYCODE_HOME) return false;      // everything else goes on to the system
-        if (System.currentTimeMillis() < pausedUntil) return false;      // paused: HOME works as Amazon meant it
-        if (e.getAction() == KeyEvent.ACTION_UP && (e.getFlags() & KeyEvent.FLAG_CANCELED) == 0) open();
-        return true;
-    }
     @Override public void onAccessibilityEvent(AccessibilityEvent ev) {
         if (ev.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
         if (System.currentTimeMillis() < pausedUntil) return;
